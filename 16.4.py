@@ -1,45 +1,34 @@
-class Node:
-    def __init__(self, name):
-        self.name = name
-        self.children = []
+import sys
+sys.setrecursionlimit(1000000)
 
-
-class Tree:
+class Вузол:
     def __init__(self):
-        self.root = Node("")
-
-    def add_path(self, path):
-        поточний = self.root
-
-        for назва in path.split("\\"):
-            знайдений = None
-
-            for дитина in поточний.children:
-                if дитина.name == назва:
-                    знайдений = дитина
-                    break
-
-            if знайдений is None:
-                знайдений = Node(назва)
-                поточний.children.append(знайдений)
-
-            поточний = знайдений
-
-    def Print(self, вузол=None, рівень=0):
-        if вузол is None:
-            вузол = self.root
-
-        вузол.children.sort(key=lambda x: x.name)
-
-        for дитина in вузол.children:
-            print(" " * рівень + дитина.name)
-            self.Print(дитина, рівень + 1)
-
+        self.збір = 0
+        self.підлеглі = []
 
 n = int(input())
-дерево = Tree()
+співробітники = [Вузол() for _ in range(n + 1)]
 
-for _ in range(n):
-    дерево.add_path(input())
+for i in range(1, n + 1):
+    дані = list(map(int, input().split()))
+    співробітники[i].збір = дані[0]
+    кількість = дані[1]
 
-дерево.Print()
+    for j in range(кількість):
+        номер = дані[j + 2]
+        співробітники[i].підлеглі.append(співробітники[номер])
+
+def знайти_мінімум(вузол):
+    if not вузол.підлеглі:
+        return вузол.збір
+
+    мінімум = float('inf')
+
+    for підлеглий in вузол.підлеглі:
+        сума = знайти_мінімум(підлеглий)
+        if сума < мінімум:
+            мінімум = сума
+
+    return вузол.збір + мінімум
+
+print(знайти_мінімум(співробітники[1]))
